@@ -1,0 +1,6 @@
+bugfixes:
+  - zpool - resolve device symlinks such as ``/dev/disk/by-id/*`` before comparing the configured
+    vdev layout against the pool's current layout. ``zpool status`` is invoked with ``-L``, which
+    resolves symlinks, so a symlinked device never matched its configured path; every disk was then
+    computed as removed and ``zpool remove`` was issued for every vdev on each run
+    (https://github.com/ansible-collections/community.general/issues/10744).

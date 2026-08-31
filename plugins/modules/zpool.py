@@ -135,6 +135,7 @@ EXAMPLES = r"""
     state: absent
 """
 
+import os
 import re
 
 from ansible.module_utils.basic import AnsibleModule
@@ -397,7 +398,7 @@ class Zpool:
             normalized_type = alias.get(vdev.get("type", "stripe"), vdev.get("type", "stripe"))
             entry = {
                 "type": normalized_type,
-                "disks": sorted(vdev["disks"]),
+                "disks": sorted(os.path.realpath(disk) for disk in vdev["disks"]),
             }
             role = vdev.get("role")
             if role is not None:
@@ -485,7 +486,9 @@ class Zpool:
     def remove_vdevs(self):
         current = self.list_vdevs_with_names()
         current_disks = {disk for vdev in current for disk in vdev["disks"]}
-        desired_disks = {disk for vdev in self.vdevs for disk in vdev.get("disks", [])}
+        desired_disks = {
+            os.path.realpath(disk) for vdev in self.vdevs for disk in vdev.get("disks", [])
+        }
         gone = current_disks - desired_disks
         to_remove = [vdev["name"] for vdev in current if any(disk in gone for disk in vdev["disks"])]
         if not to_remove:

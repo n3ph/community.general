@@ -23,3 +23,6 @@
 
     - name: Include properties.yml
       ansible.builtin.include_tasks: properties.yml
+
+    - name: Include symlinked_disks.yml
+      ansible.builtin.include_tasks: symlinked_disks.yml
