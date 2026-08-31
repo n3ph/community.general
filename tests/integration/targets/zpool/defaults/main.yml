@@ -26,9 +26,15 @@ zpool_vdevs_disk_config:
     - "{{ remote_tmp_dir }}/disk9.img"
     - "{{ remote_tmp_dir }}/disk10.img"
 
-zpool_disk_configs: "{{ zpool_single_disk_config + zpool_mirror_disk_config + zpool_raidz_disk_config + (zpool_vdevs_disk_config.values() | flatten) }}"
+zpool_symlink_disk_source: "{{ remote_tmp_dir }}/disk11.img"
+
+zpool_symlink_disk_config:
+  - "{{ remote_tmp_dir }}/disk11-by-id.img"
+
+zpool_disk_configs: "{{ zpool_single_disk_config + zpool_mirror_disk_config + zpool_raidz_disk_config + (zpool_vdevs_disk_config.values() | flatten) + [zpool_symlink_disk_source] }}"
 
 zpool_single_disk_pool_name: spool
 zpool_mirror_disk_pool_name: mpool
 zpool_raidz_disk_pool_name: rpool
 zpool_generic_pool_name: tank
+zpool_symlink_pool_name: lpool

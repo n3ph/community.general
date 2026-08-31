@@ -1,0 +1,47 @@
+---
+# Copyright (c) 2025, Tom Hesse <contact@tomhesse.xyz>
+# GNU General Public License v3.0+ (see LICENSES/GPL-3.0-or-later.txt or https://www.gnu.org/licenses/gpl-3.0.txt)
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+- name: Test pool management through device symlinks
+  block:
+    - name: Ensure a symlink to the disk exists
+      ansible.builtin.file:
+        src: "{{ zpool_symlink_disk_source }}"
+        dest: "{{ zpool_symlink_disk_config[0] }}"
+        state: link
+
+    - name: Ensure symlinked pool exists
+      community.general.zpool:
+        name: "{{ zpool_symlink_pool_name }}"
+        vdevs:
+          - disks: "{{ zpool_symlink_disk_config }}"
+
+    - name: Check if symlinked pool exists
+      ansible.builtin.command:
+        cmd: "zpool list -H -o name,health {{ zpool_symlink_pool_name }}"
+      register: symlink_pool_check
+      changed_when: false
+
+    - name: Assert that symlinked pool is online
+      ansible.builtin.assert:
+        that:
+          - "zpool_symlink_pool_name in symlink_pool_check.stdout"
+          - "'ONLINE' in symlink_pool_check.stdout"
+
+    - name: Ensure symlinked pool is idempotent
+      community.general.zpool:
+        name: "{{ zpool_symlink_pool_name }}"
+        vdevs:
+          - disks: "{{ zpool_symlink_disk_config }}"
+      register: symlink_pool_idempotence
+
+    - name: Assert that the second run reported no change
+      ansible.builtin.assert:
+        that:
+          - not symlink_pool_idempotence.changed
+
+    - name: Ensure symlinked pool is absent
+      community.general.zpool:
+        name: "{{ zpool_symlink_pool_name }}"
+        state: absent
